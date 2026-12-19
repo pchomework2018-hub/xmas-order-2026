@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 聖誕聚會點餐網站</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            berry: '#7C2D36',
+            'berry-dark': '#5E1F27',
+            'berry-soft': '#FDF2F2',
+            'berry-border': '#EACFD2',
+            cream: '#FAF6F0',
+            'cream-dark': '#F2EBE1',
+            gold: '#B88B38',
+            'gold-soft': '#FBF5E6',
+            pine: '#2D4C3E',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(124, 45, 54, 0.08)',
+            card: '0 2px 12px rgba(94, 31, 39, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF6F0;
+      color: #2B2123;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up {
+      animation: fadeInUp 0.22s ease-out forwards;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-enter {
+      animation: toastSlide 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Festive Top Header -->
+  <header class="bg-berry text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0 border border-white/20">
+          <!-- Minimalist Christmas Tree SVG -->
+          <svg class="w-5 h-5 text-gold-soft" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L6.5 10h2.4L5 16h3.2L4 21h16l-4.2-5H19l-3.9-6h2.4L12 2z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">2026 聖誕聚會點餐網站</h1>
+          <p class="text-[11px] sm:text-xs text-berry-soft/85 truncate">溫馨聚餐 · 一起選好美味餐點</p>
+        </div>
+      </div>
+
+      <!-- Header Right Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-view-records" onclick="switchView('records')"
+          class="text-xs sm:text-sm px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center gap-1.5 border border-white/15 font-medium">
+          <span>📋</span>
+          <span class="hidden sm:inline">查看點餐紀錄</span>
+          <span class="sm:hidden">紀錄</span>
+          <span id="records-badge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-gold text-white">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Restaurant Navigation Tabs -->
+    <div id="restaurant-tabs-bar" class="bg-berry-dark/40 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2">
+        <!-- Tabs rendered dynamically -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 pb-28 lg:pb-10">
+
+    <!-- MENU VIEW -->
+    <div id="view-menu" class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- Left: Menu Area -->
+      <section class="w-full lg:flex-1 min-w-0">
+
+        <!-- Restaurant Info Banner -->
+        <div id="restaurant-info" class="bg-white rounded-2xl p-4 sm:p-5 border border-berry-border shadow-card mb-4">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Original Menu Images Gallery Card (Collapsible) -->
+        <div id="menu-images-section" class="bg-white rounded-2xl border border-berry-border shadow-card mb-4 overflow-hidden">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Search Bar + Category Filter Pills -->
+        <div class="sticky top-[106px] sm:top-[110px] z-20 bg-cream/95 backdrop-blur-sm pt-1 pb-3 -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div class="relative mb-3">
+            <svg class="w-4 h-4 text-berry/60 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+            </svg>
+            <input id="search-input" type="text" placeholder="搜尋當前餐廳餐點..."
+              oninput="handleSearch(this.value)"
+              class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white border border-berry-border text-sm focus:outline-none focus:ring-2 focus:ring-berry/25 focus:border-berry transition shadow-sm" />
+            <button id="search-clear" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-berry px-1.5 py-0.5 rounded-md">
+              清除
+            </button>
+          </div>
+          <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- Category pills rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Menu Categories & Item Cards -->
+        <div id="menu-container" class="space-y-6 mt-1">
+          <!-- Menu rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- Right: Desktop Sticky Cart / Order Summary -->
+      <aside class="hidden lg:block w-[370px] xl:w-[400px] shrink-0 sticky top-[116px]">
+        <div class="bg-white rounded-2xl border border-berry-border shadow-soft overflow-hidden flex flex-col max-h-[calc(100vh-136px)]">
+          <!-- Cart Header -->
+          <div class="bg-berry-soft px-5 py-4 border-b border-berry-border flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🎄</span>
+              <h2 class="font-bold text-berry text-base">我的點餐清單</h2>
+            </div>
+            <button onclick="clearCart()" id="desktop-clear-cart" class="text-xs text-berry/70 hover:text-berry underline hidden">清空</button>
+          </div>
+
+          <!-- Cart Items Body (Scrollable) -->
+          <div id="desktop-cart-items" class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <!-- Cart items rendered dynamically -->
+          </div>
+
+          <!-- Cart Form & Actions Footer -->
+          <div class="border-t border-berry-border bg-cream/60 p-4 space-y-3">
+            <div class="grid grid-cols-1 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-berry mb-1">點餐人姓名 <span class="text-red-500">*</span></label>
+                <input id="desktop-order-name" type="text" placeholder="請輸入姓名（必填）"
+                  oninput="syncInput('name', this.value)"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-berry-border text-sm focus:outline-none focus:ring-2 focus:ring-berry/25 focus:border-berry" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">備註（甜度/冰塊/口味/加料等）</label>
+                <input id="desktop-order-notes" type="text" placeholder="例：木瓜牛奶微糖去冰、披薩加起司"
+                  oninput="syncInput('notes', this.value)"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-berry-border text-sm focus:outline-none focus:ring-2 focus:ring-berry/25 focus:border-berry" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-berry-border/60">
+              <span class="text-sm text-gray-600">共 <strong id="desktop-total-count" class="text-berry">0</strong> 項餐點</span>
+              <div class="text-right">
+                <span class="text-xs text-gray-500 mr-1">總金額</span>
+                <span id="desktop-total-price" class="text-xl font-bold text-berry">$0</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2 pt-1">
+              <button onclick="submitOrder()" id="desktop-submit-btn"
+                class="w-full py-2.5 px-4 rounded-xl bg-berry hover:bg-berry-dark active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                <span>📤</span> 送出訂單
+              </button>
+              <button onclick="copyOrderText()"
+                class="w-full py-2 px-4 rounded-xl bg-white hover:bg-berry-soft border border-berry-border text-berry font-medium text-sm transition flex items-center justify-center gap-2">
+                <span>📋</span> 複製點餐內容
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- RECORDS VIEW -->
+    <div id="view-records" class="hidden max-w-4xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-xl font-bold text-berry flex items-center gap-2">
+            <span>📜</span> 本次已送出紀錄
+          </h2>
+          <p class="text-xs sm:text-sm text-gray-600 mt-0.5">顯示此裝置在本次聚會中送出的點餐紀錄（儲存於瀏覽器）。</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="switchView('menu')"
+            class="px-3.5 py-2 rounded-xl bg-white border border-berry-border text-berry text-sm font-medium hover:bg-berry-soft transition">
+            ← 返回點餐
+          </button>
+        </div>
+      </div>
+
+      <!-- Records List -->
+      <div id="records-list" class="space-y-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Mobile Sticky Bottom Cart Bar -->
+  <div id="mobile-cart-bar" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-berry-border shadow-[0_-4px_20px_rgba(124,45,54,0.1)] px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+      <button onclick="openMobileCart()" class="flex items-center gap-3 text-left flex-1 min-w-0">
+        <div class="relative w-11 h-11 rounded-2xl bg-berry text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span id="mobile-bar-count" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-gold text-white text-[11px] font-bold flex items-center justify-center border-2 border-white">0</span>
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] text-gray-500">總金額</p>
+          <p id="mobile-bar-total" class="text-lg font-bold text-berry leading-tight">$0</p>
+        </div>
+      </button>
+      <button onclick="openMobileCart()"
+        class="px-5 py-3 rounded-xl bg-berry hover:bg-berry-dark active:scale-95 text-white font-semibold text-sm shadow-sm transition shrink-0">
+        查看清單 / 送出
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Cart Drawer Modal -->
+  <div id="mobile-cart-modal" class="hidden fixed inset-0 z-50 lg:hidden">
+    <div onclick="closeMobileCart()" class="absolute inset-0 bg-black/45 backdrop-blur-[2px]"></div>
+    <div class="absolute bottom-0 inset-x-0 bg-white rounded-t-3xl max-h-[88vh] flex flex-col shadow-2xl animate-fade-in-up">
+      <!-- Handle & Header -->
+      <div class="pt-2.5 pb-3 px-5 border-b border-berry-border bg-berry-soft rounded-t-3xl">
+        <div class="w-10 h-1 bg-berry/25 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🎄</span>
+            <h2 class="font-bold text-berry text-base">我的點餐清單</h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="clearCart()" id="mobile-clear-cart" class="text-xs text-berry/70 hover:text-berry underline hidden">清空</button>
+            <button onclick="closeMobileCart()" class="w-8 h-8 rounded-full bg-white border border-berry-border flex items-center justify-center text-gray-600">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items -->
+      <div id="mobile-cart-items" class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Form & Actions -->
+      <div class="border-t border-berry-border bg-cream/70 p-4 space-y-3 pb-6">
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-berry mb-1">點餐人姓名 <span class="text-red-500">*</span></label>
+            <input id="mobile-order-name" type="text" placeholder="請輸入姓名（必填）"
+              oninput="syncInput('name', this.value)"
+              class="w-full px-3 py-2.5 rounded-xl bg-white border border-berry-border text-sm focus:outline-none focus:ring-2 focus:ring-berry/25" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">備註（甜度/冰塊/口味/加料等）</label>
+            <input id="mobile-order-notes" type="text" placeholder="例：木瓜牛奶微糖去冰、披薩加起司"
+              oninput="syncInput('notes', this.value)"
+              class="w-full px-3 py-2.5 rounded-xl bg-white border border-berry-border text-sm focus:outline-none focus:ring-2 focus:ring-berry/25" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-berry-border/60">
+          <span class="text-sm text-gray-600">共 <strong id="mobile-total-count" class="text-berry">0</strong> 項</span>
+          <div>
+            <span class="text-xs text-gray-500 mr-1">總金額</span>
+            <span id="mobile-total-price" class="text-xl font-bold text-berry">$0</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2">
+          <button onclick="submitOrder()"
+            class="w-full py-3 px-4 rounded-xl bg-berry hover:bg-berry-dark active:scale-[0.98] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2">
+            <span>📤</span> 送出訂單
+          </button>
+          <button onclick="copyOrderText()"
+            class="w-full py-2.5 px-4 rounded-xl bg-white border border-berry-border text-berry font-medium text-sm flex items-center justify-center gap-2">
+            <span>📋</span> 複製點餐內容
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-[#2B2123] text-white text-sm font-medium shadow-xl max-w-[90vw] text-center toast-enter">
+  </div>
+
+  <!-- Fullscreen Lightbox Modal for Original Menu Images -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[70] bg-black/90 backdrop-blur-sm flex flex-col">
+    <!-- Top Toolbar -->
+    <div class="flex items-center justify-between gap-3 px-4 py-3 bg-black/60 border-b border-white/10 text-white shrink-0">
+      <div class="min-w-0 flex items-center gap-2">
+        <span class="text-base">📷</span>
+        <div class="min-w-0">
+          <h3 id="lightbox-title" class="text-sm sm:text-base font-bold truncate">菜單圖片</h3>
+          <p id="lightbox-counter" class="text-[11px] text-white/70">1 / 1</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Zoom Controls -->
+        <div class="hidden sm:flex items-center bg-white/10 rounded-xl border border-white/15 overflow-hidden">
+          <button onclick="lightboxZoom(-0.25)" class="px-2.5 py-1.5 hover:bg-white/20 text-sm font-bold" title="縮小">−</button>
+          <button onclick="lightboxResetZoom()" id="lightbox-zoom-label" class="px-2.5 py-1.5 hover:bg-white/20 text-xs font-semibold min-w-[54px] text-center" title="重置為 100%">100%</button>
+          <button onclick="lightboxZoom(0.25)" class="px-2.5 py-1.5 hover:bg-white/20 text-sm font-bold" title="放大">＋</button>
+        </div>
+        <!-- Open in Google Drive -->
+        <a id="lightbox-drive-link" href="#" target="_blank" rel="noopener noreferrer"
+          class="px-3 py-1.5 rounded-xl bg-gold hover:opacity-90 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <span>↗</span>
+          <span class="hidden sm:inline">在 Google Drive 開啟原圖</span>
+          <span class="sm:hidden">原圖</span>
+        </a>
+        <!-- Close Button -->
+        <button onclick="closeLightbox()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/25 flex items-center justify-center text-white text-lg font-bold" title="關閉 (Esc)">✕</button>
+      </div>
+    </div>
+
+    <!-- Image Stage -->
+    <div class="relative flex-1 overflow-auto flex items-center justify-center p-4" id="lightbox-stage">
+      <!-- Prev Button -->
+      <button id="lightbox-prev" onclick="lightboxNavigate(-1)"
+        class="hidden fixed left-3 sm:left-5 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/25 flex items-center justify-center text-xl shadow-lg transition">
+        ‹
+      </button>
+
+      <!-- Image Container -->
+      <div id="lightbox-img-wrapper" class="flex items-center justify-center transition-transform duration-150 origin-center">
+        <img id="lightbox-img" src="" alt="" class="max-h-[78vh] max-w-[92vw] w-auto h-auto rounded-lg shadow-2xl object-contain"
+          onerror="handleLightboxImageError()" />
+        <!-- Fallback if thumbnail fails to load -->
+        <div id="lightbox-fallback" class="hidden bg-white/10 border border-white/20 rounded-2xl p-8 text-center text-white max-w-sm">
+          <p class="text-4xl mb-3">🖼️</p>
+          <p class="font-bold text-base mb-1">無法直接預覽縮圖</p>
+          <p class="text-xs text-white/75 mb-4">Google Drive 可能暫時限制嵌入載入，請點擊下方按鈕直接開啟高清原圖。</p>
+          <a id="lightbox-fallback-link" href="#" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gold hover:opacity-90 text-white text-sm font-semibold">
+            點擊於 Google Drive 開啟原圖 ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Next Button -->
+      <button id="lightbox-next" onclick="lightboxNavigate(1)"
+        class="hidden fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/25 flex items-center justify-center text-xl shadow-lg transition">
+        ›
+      </button>
+    </div>
+
+    <!-- Mobile Bottom Zoom Bar -->
+    <div class="sm:hidden flex items-center justify-center gap-2 py-2.5 px-4 bg-black/60 border-t border-white/10 text-white shrink-0">
+      <button onclick="lightboxZoom(-0.25)" class="px-4 py-1.5 rounded-xl bg-white/10 border border-white/15 text-sm font-bold">− 縮小</button>
+      <button onclick="lightboxResetZoom()" id="lightbox-zoom-label-mobile" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold min-w-[60px] text-center">100%</button>
+      <button onclick="lightboxZoom(0.25)" class="px-4 py-1.5 rounded-xl bg-white/10 border border-white/15 text-sm font-bold">＋ 放大</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PRELOADED MENU DATA (Exact items, prices & Google Drive menu images)
+    // =========================================================================
+    const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1rwAodRYpWRxUo3t3_k32AS9lponTavcRN2pZdHaElFM/edit';
+
+    const RESTAURANTS = [
+      {
+        id: 'woguo',
+        name: '沃果木瓜牛奶',
+        emoji: '🥤',
+        address: '高雄市三民區熱河一街348號',
+        phone: '07-3137859',
+        notes: '500cc｜甜度：正常/半糖/微糖/不加糖；蜂蜜類：多蜜/半蜜/微蜜；冰塊：冰沙/少冰/去冰',
+        images: [
+          {
+            title: '20261219沃果.jpg',
+            id: '1QppOAPV4jdZu9dI8WxrMJ2Dy0jsoi0pt',
+            viewUrl: 'https://drive.google.com/file/d/1QppOAPV4jdZu9dI8WxrMJ2Dy0jsoi0pt/view?usp=drivesdk'
+          }
+        ],
+        categories: [
+          {
+            name: '牛奶系列',
+            isCombo: false,
+            items: [
+              { name: '木瓜牛奶', price: 65, note: '無不加糖選項' },
+              { name: '木瓜布丁牛奶', price: 75 },
+              { name: '木瓜香蕉牛奶', price: 70 },
+              { name: '芒果牛奶', price: 80 },
+              { name: '蜂蜜酪梨牛奶', price: 75, note: '糖度為蜂蜜' },
+              { name: '酪梨布丁牛奶', price: 85 },
+              { name: '香蕉牛奶', price: 55 },
+              { name: '西瓜牛奶', price: 55 },
+              { name: '桑葚牛奶', price: 65 },
+              { name: '草莓牛奶', price: 100 },
+              { name: '草莓桑葚牛奶', price: 110 },
+              { name: '草莓煉乳牛奶', price: 110 },
+            ]
+          },
+          {
+            name: '果汁系列',
+            isCombo: false,
+            items: [
+              { name: '芒果汁', price: 75 },
+              { name: '西瓜汁', price: 50 },
+              { name: '紅芭樂汁', price: 75 },
+              { name: '紅芭樂檸檬', price: 75 },
+              { name: '維他命C綜合果汁', price: 80 },
+              { name: '為他命A綜合蔬果汁', price: 85, note: '糖為蜂蜜' },
+              { name: '桑葚檸檬', price: 60 },
+              { name: '芒果檸檬', price: 80 },
+              { name: '芒果百香果', price: 80 },
+              { name: '百香果汁', price: 60, note: '冰沙' },
+              { name: '金桔檸檬', price: 45 },
+              { name: '蜂蜜檸檬', price: 45 },
+            ]
+          }
+        ]
+      },
+      {
+        id: 'napoli',
+        name: '拿波里',
+        emoji: '🍕',
+        address: '披薩・炸雞・派對套餐',
+        phone: '',
+        notes: '月月慶活動期間：2026/12/11-12/20 外帶/內用限定優惠',
+        images: [
+          {
+            title: '20261219拿波里-1.jpg',
+            id: '18dxc-O3M0K2QyfpJPtA-0I-9jSsEojB8',
+            viewUrl: 'https://drive.google.com/file/d/18dxc-O3M0K2QyfpJPtA-0I-9jSsEojB8/view?usp=drivesdk'
+          },
+          {
+            title: '20261219拿波里-2.jpg',
+            id: '1ZpfFpa8tSY4PH9l3PaArQ2FCGbLrenqi',
+            viewUrl: 'https://drive.google.com/file/d/1ZpfFpa8tSY4PH9l3PaArQ2FCGbLrenqi/view?usp=drivesdk'
+          },
+          {
+            title: '20261219拿波里-3.jpg',
+            id: '1fhymnYU_1ZFdtx9yEWa7qeqTF8VvwwhI',
+            viewUrl: 'https://drive.google.com/file/d/1fhymnYU_1ZFdtx9yEWa7qeqTF8VvwwhI/view?usp=drivesdk'
+          },
+          {
+            title: '20261219拿波里-4.jpg',
+            id: '1pWAqxyleklc_zcWbYFUXPhYWxTSVoo7w',
+            viewUrl: 'https://drive.google.com/file/d/1pWAqxyleklc_zcWbYFUXPhYWxTSVoo7w/view?usp=drivesdk'
+          }
+        ],
+        categories: [
+          {
+            name: '限定組合套餐-月月慶',
+            isCombo: true,
+            badge: '2026/12/11-12/20 外帶/內用',
+            items: [
+              { name: '大披薩(不限口味)', price: 199 },
+              { name: '6塊炸雞(或烤雞)', price: 209 },
+              { name: '加點-雙份起司(大)', price: 50 },
+              { name: '加點-經典原味蛋塔(6入)', price: 199 },
+              { name: '加點-香酥雞塊(8入)', price: 70 },
+              { name: '加點-義式肉醬起司炸餃(6入)', price: 70 },
+              { name: '加點-香草烤雞翅(4入)', price: 50 },
+              { name: '加點-現炸薯條', price: 40 },
+              { name: '加點-瓶裝飲料(1250ml)', price: 30 },
+            ]
+          },
+          {
+            name: '限定組合套餐-多人套餐',
+            isCombo: true,
+            badge: '限定組合套餐',
+            items: [
+              { name: '三人同享餐(外帶)', price: 469 },
+              { name: '三人同享餐(外送)', price: 569 },
+              { name: '派對披薩餐(外帶)', price: 639 },
+              { name: '派對披薩餐(外送)', price: 739 },
+              { name: '迷你炸雞餐(外帶)', price: 409 },
+              { name: '迷你炸雞餐(外送)', price: 509 },
+              { name: '兩人甜蜜餐(外帶)', price: 339 },
+              { name: '兩人甜蜜餐(外送)', price: 439 },
+              { name: '歡樂雙雞餐(外帶)', price: 829 },
+              { name: '歡樂雙雞餐(外送)', price: 929 },
+              { name: '全家炸雞餐(外帶)', price: 599 },
+              { name: '全家炸雞餐(外送)', price: 699 },
+            ]
+          },
+          {
+            name: '限定組合套餐-買大送大',
+            isCombo: true,
+            badge: '活動套餐',
+            items: [
+              { name: '夏威夷海鮮雙享', price: 490 },
+              { name: '漁夫燒肉雙享', price: 490 },
+            ]
+          },
+          {
+            name: '限定組合套餐-MINI SET',
+            isCombo: true,
+            badge: '限定組合套餐',
+            items: [
+              { name: 'MINI SET A', price: 150 },
+              { name: 'MINI SET B', price: 160 },
+              { name: 'MINI SET C', price: 170 },
+              { name: 'MINI SET D', price: 180 },
+            ]
+          },
+          {
+            name: '限定組合套餐-團購/個人/拼盤',
+            isCombo: true,
+            badge: '限定組合套餐',
+            items: [
+              { name: '團購優惠一(5個大披薩)', price: 1300 },
+              { name: '團購優惠二(5組全家炸雞餐)', price: 2950 },
+              { name: '經典紅醬燻雞烤麵餐', price: 130 },
+              { name: '南洋風味打拋豬肉飯餐', price: 150 },
+              { name: '奶油海鮮燉飯餐', price: 150 },
+              { name: '哈拉拼盤', price: 300 },
+              { name: '歡樂拼盤', price: 300 },
+            ]
+          },
+          {
+            name: '單點-炸雞與點心/飲料',
+            isCombo: false,
+            items: [
+              { name: '炸雞超值桶/義式嫩烤雞(6塊)', price: 269 },
+              { name: '炸雞超值桶/義式嫩烤雞(9塊)', price: 399 },
+              { name: '咔滋雞腿桶(6塊)', price: 299 },
+              { name: '咔滋雞腿桶(9塊)', price: 444 },
+              { name: '香辣烤雞翅(3支)', price: 100 },
+              { name: '德式帶骨香腸', price: 80 },
+              { name: '焗烤時蔬', price: 120 },
+              { name: '香草烤雞翅(4支)', price: 90 },
+              { name: '義式肉醬起司炸餃(6入)', price: 70 },
+              { name: '酥炸三角骨桶', price: 199 },
+              { name: '黃金咖哩雞柳條', price: 100 },
+              { name: '現炸薯條', price: 50 },
+              { name: '烤地瓜', price: 90 },
+              { name: '香酥雞塊(8入)', price: 80 },
+              { name: '起酥紅豆派(2入)', price: 50 },
+              { name: '拿坡里重乳酪蛋糕', price: 270 },
+              { name: '經典原味蛋塔(6入)', price: 199 },
+              { name: '檸檬果漾蛋塔(6入)', price: 229 },
+              { name: '派對pizza塔(6入)', price: 249 },
+              { name: '1250ml瓶裝飲料', price: 40 },
+              { name: '迷你瓶裝飲料', price: 25 },
+            ]
+          },
+          {
+            name: '單點-披薩',
+            isCombo: false,
+            note: '外帶內用大$269/小$169；一般大$390/小$290',
+            items: [
+              '夏威夷', '波隆那香腸', '炭火肉食', '墨西哥嗆辣',
+              '海鮮', '地中海漁夫', '義式海陸豪華', '龍蝦沙拉',
+              '法式白醬海鮮', '總匯', '老干媽風味雞肉', '西西里燻雞',
+              '洋食黃金脆雞', '蔬菜(蔬食)', '蘋果肉桂', '日式燒肉'
+            ].map(flavor => ({
+              name: flavor,
+              sizes: [
+                { label: '外帶/內用 大', price: 269 },
+                { label: '外帶/內用 小', price: 169 },
+                { label: '一般 大', price: 390 },
+                { label: '一般 小', price: 290 },
+              ]
+            }))
+          },
+          {
+            name: '單點-新品披薩',
+            isCombo: false,
+            badge: '新品',
+            items: [
+              { name: '招牌牛丼', sizes: [{ label: '大', price: 490 }, { label: '小', price: 390 }] },
+              { name: '濃起司五重派對', sizes: [{ label: '大', price: 490 }, { label: '小', price: 390 }] },
+            ]
+          }
+        ]
+      },
+      {
+        id: 'kitano',
+        name: '喜多園壽司',
+        emoji: '🍣',
+        address: '高雄市自由二路114號',
+        phone: '07-5573377',
+        notes: '多款個人壽司組合、聚會拼盤、便當與現點熱炒',
+        images: [
+          {
+            title: '20261219喜多園壽司-1.jpg',
+            id: '1aBIISlkUOPkCg8v5kDmLJ4SNLA-xYEZL',
+            viewUrl: 'https://drive.google.com/file/d/1aBIISlkUOPkCg8v5kDmLJ4SNLA-xYEZL/view?usp=drivesdk'
+          },
+          {
+            title: '20261219喜多園壽司-2.jpg',
+            id: '1xB_FQVsUAUToXWiTFa5JYdeJ7g7a-PKw',
+            viewUrl: 'https://drive.google.com/file/d/1xB_FQVsUAUToXWiTFa5JYdeJ7g7a-PKw/view?usp=drivesdk'
+          },
+          {
+            title: '20261219喜多園壽司-3.jpg',
+            id: '1IhVTHSxxr7FB9JLZ376ANvp-jmhMoz40',
+            viewUrl: 'https://drive.google.com/file/d/1IhVTHSxxr7FB9JLZ376ANvp-jmhMoz40/view?usp=drivesdk'
+          },
+          {
+            title: '20261219喜多園壽司-4.jpg',
+            id: '1mgzQm9PKPFfYq-rwmP7IlY7CHbif0iwZ',
+            viewUrl: 'https://drive.google.com/file/d/1mgzQm9PKPFfYq-rwmP7IlY7CHbif0iwZ/view?usp=drivesdk'
+          },
+          {
+            title: '20261219喜多園壽司-5.jpg',
+            id: '1ezE5cIO9hQz7m458YoCj-tRsm5mefP8d',
+            viewUrl: 'https://drive.google.com/file/d/1ezE5cIO9hQz7m458YoCj-tRsm5mefP8d/view?usp=drivesdk'
+          },
+          {
+            title: '20261219喜多園壽司-6.jpg',
+            id: '1gzwKs6Bzqrl4pB6TAsP_Ubs14xdaFc2D',
+            viewUrl: 'https://drive.google.com/file/d/1gzwKs6Bzqrl4pB6TAsP_Ubs14xdaFc2D/view?usp=drivesdk'
+          },
+          {
+            title: '20261219喜多園壽司-7.jpg',
+            id: '1ATGBK-8Lr40o378q-JxCfJKkfeyFUbmf',
+            viewUrl: 'https://drive.google.com/file/d/1ATGBK-8Lr40o378q-JxCfJKkfeyFUbmf/view?usp=drivesdk'
+          }
+        ],
+        categories: [
+          {
+            name: '限定組合套餐-80元',
+            isCombo: true,
+            badge: '限定組合套餐',
+            items: [
+              { name: '80-1綜合壽司', price: 80 },
+              { name: '80-2綜合壽司(無花壽司)', price: 80 },
+              { name: '80-3三角肉鬆+蒸蛋', price: 80 },
+              { name: '80-4三角肉鬆+小關東煮', price: 80 },
+              { name: '80-5綜合細卷壽司', price: 80 },
+              { name: '80-6肉鬆5片+鮪魚6片', price: 80 },
+              { name: '80-7芥末魚卵5片+肉鬆6片', price: 80 },
+            ]
+          },
+          {
+            name: '限定組合套餐-90元',
+            isCombo: true,
+            badge: '限定組合套餐',
+            items: [
+              { name: '90-1綜合壽司(有手卷)', price: 90 },
+              { name: '90-2綜合壽司(有細卷)', price: 90 },
+              { name: '90-3肉鬆4+鮪魚2+蒸蛋', price: 90 },
+              { name: '90-4肉鬆4+鮪魚2+小關東煮', price: 90 },
+              { name: '90-5綜合壽司(無細卷)', price: 90 },
+              { name: '90-6炒意麵+壽司組合', price: 90 },
+              { name: '90-7炒烏龍+壽司組合', price: 90 },
+              { name: '90-8豬肉蛋炒飯+壽司組合', price: 90 },
+              { name: '90-9火腿蛋炒飯+壽司組合', price: 90 },
+            ]
+          },
+          {
+            name: '限定組合套餐-100元',
+            isCombo: true,
+            badge: '限定組合套餐',
+            items: [
+              { name: '100-1綜合壽司(有手卷)', price: 100 },
+              { name: '100-2綜合壽司(有細卷)', price: 100 },
+              { name: '100-3綜合壽司(有握壽司)', price: 100 },
+            ]
+          },
+          {
+            name: '限定組合套餐-125元',
+            isCombo: true,
+            badge: '限定組合套餐',
+            items: [
+              { name: '125-1綜合壽司(有手卷)', price: 125 },
+              { name: '125-2綜合壽司(有握壽司)', price: 125 },
+              { name: '125-3沙拉壽司餐盒', price: 125 },
+              { name: '125-5金瓜米粉壽司餐盒', price: 125 },
+              { name: '125-6炒意麵壽司餐盒', price: 125 },
+              { name: '125-7炒烏龍壽司餐盒', price: 125 },
+            ]
+          },
+          {
+            name: '聚會拼盤類',
+            isCombo: true,
+            badge: '聚會推薦',
+            items: [
+              { name: '喜多圓壽司拼盤', price: 645 },
+              { name: '1號手卷壽司拼盤', price: 865 },
+              { name: '2號握壽司拼盤', price: 690 },
+              { name: '3號長壽司拼盤', price: 580 },
+              { name: '4號花壽司拼盤', price: 690 },
+              { name: '5號圓壽司拼盤(有握壽司)', price: 605 },
+              { name: '6號圓壽司拼盤(無握壽司)', price: 535 },
+              { name: '7號壽司拼盤(有握壽司)', price: 380 },
+              { name: '8號壽司盤(有握壽司)', price: 220 },
+              { name: '9號壽司盤(無握壽司)', price: 240 },
+              { name: '11號壽司盤(有手卷)', price: 160 },
+            ]
+          },
+          {
+            name: '湯類',
+            isCombo: false,
+            items: [
+              { name: '味噌湯', price: 15 },
+              { name: '紫菜湯', price: 15 },
+              { name: '關東煮', sizes: [{ label: '大', price: 100 }, { label: '小', price: 50 }] },
+              { name: '土瓶蒸', price: 50 },
+              { name: '旗魚黑輪', price: 50 },
+              { name: '蛤湯', price: 65 },
+              { name: '味噌豆腐蛋花湯', price: 50 },
+              { name: '紫菜蛋花湯', price: 50 },
+              { name: '蒸蛋', price: 50 },
+            ]
+          },
+          {
+            name: '便當',
+            isCombo: false,
+            items: [
+              { name: '鰻魚飯(附湯)', price: 240 },
+              { name: '咖哩蛋包飯', price: 115 },
+              { name: '咖哩炸豬排飯', price: 140 },
+              { name: '咖哩炸豬排烏龍', price: 140 },
+              { name: '咖哩炸旗魚排飯', price: 140 },
+              { name: '煎旗魚排便當', price: 135 },
+              { name: '炸旗魚排便當', price: 140 },
+              { name: '炸豬排便當', price: 135 },
+              { name: '燒肉便當', price: 120 },
+              { name: '燒肉+煎旗魚綜合便當', price: 135 },
+              { name: '燒肉+炸旗魚排綜合便當', price: 135 },
+              { name: '烤鯖魚便當', price: 150 },
+              { name: '沙茶豬肉便當', price: 120 },
+              { name: '洋蔥豬柳便當', price: 120 },
+              { name: '素食便當', price: 110 },
+            ]
+          },
+          {
+            name: '炒飯/麵類',
+            isCombo: false,
+            items: [
+              { name: '蛋包飯', price: 90 },
+              { name: '鮭魚蛋炒飯', price: 100 },
+              { name: '蝦仁蛋炒飯', price: 100 },
+              { name: '肉絲蛋炒飯', price: 100 },
+              { name: '蝦仁肉絲蛋炒飯', price: 120 },
+              { name: '火腿蛋炒飯', price: 90 },
+              { name: '沙茶豬肉燴飯', price: 90 },
+              { name: '鮭魚蛋炒飯+2菜', price: 90 },
+              { name: '高麗菜蛋炒飯', price: 90 },
+              { name: '素食炒飯', price: 100 },
+              { name: '白飯', price: 20 },
+              { name: '炒烏龍', price: 100 },
+              { name: '炒意麵', price: 100 },
+              { name: '炒金瓜米粉', price: 100 },
+              { name: '炒米粉', price: 100 },
+              { name: '鍋燒烏龍/意麵/雞絲/冬粉/粥', price: 95, note: '請於備註填寫主食' },
+            ]
+          },
+          {
+            name: '單點-壽司/手卷/細卷/飯糰',
+            isCombo: false,
+            items: [
+              { name: '握壽司(6粒)', price: 120 },
+              { name: '鮪魚壽司', price: 90 },
+              { name: '肉鬆壽司', price: 80 },
+              { name: '花壽司(10片)', price: 130 },
+              { name: '花壽司(5片)', price: 65 },
+              { name: '芥末魚卵蛋皮壽司(10片)', price: 80 },
+              { name: '芥末魚卵蛋皮壽司(5片)', price: 40 },
+              { name: '豆皮壽司(10粒)', price: 90 },
+              { name: '豆皮壽司(5片)', price: 45 },
+              { name: '紫米豆皮壽司(5粒)', price: 45 },
+              { name: '素食綜合壽司', price: 85 },
+              { name: '素食中卷壽司', price: 80 },
+              { name: '素食中卷半條+素蒸蛋', price: 90 },
+              { name: '蝦手卷', price: 38 },
+              { name: '蘆筍手卷', price: 38 },
+              { name: '蟹肉風味手卷', price: 40 },
+              { name: '蘆筍蝦手卷', price: 40 },
+              { name: '細卷(蘆筍/火腿/煎蛋/肉鬆/魚卵)', price: 30, note: '請於備註填寫口味' },
+              { name: '蟹味棒細卷', price: 35 },
+              { name: '鮪魚三角飯糰', price: 35 },
+              { name: '肉鬆/肉鬆蛋黃/蜜汁柴魚/素食飯糰', price: 30, note: '請於備註填寫口味' },
+            ]
+          },
+          {
+            name: '單點-熱炒/海鮮/豬肉/沙拉/小菜',
+            isCombo: false,
+            items: [
+              { name: '烤鰻魚', price: 210 },
+              { name: '烤鯖魚', price: 110 },
+              { name: '煎味噌旗魚', price: 90 },
+              { name: '炸旗魚排', price: 90 },
+              { name: '炸花枝蝦排', price: 120 },
+              { name: '炸花枝丸', price: 100 },
+              { name: '炸蝦(3支)', price: 170 },
+              { name: '烤下巴', price: 100 },
+              { name: '蒜香白蝦', price: 220 },
+              { name: '炸豬排', price: 90 },
+              { name: '燒肉(3塊)', price: 105 },
+              { name: '咖哩肉+醬', price: 90 },
+              { name: '咖哩醬', price: 40 },
+              { name: '綜合沙拉', price: 150 },
+              { name: '生菜沙拉', price: 60 },
+              { name: '魚蛋沙拉', price: 170 },
+              { name: '馬鈴薯蛋沙拉/球', price: 35 },
+              { name: '芋泥/球', price: 35 },
+              { name: '木耳蓮子', price: 35 },
+              { name: '紅/綠豆薏仁', price: 35 },
+              { name: '鮮奶雞蛋布丁', price: 45 },
+              { name: '高麗菜/空心菜/地瓜葉', price: 60, note: '請於備註填寫菜名' },
+              { name: '紅燒豆腐', price: 80 },
+              { name: '炸豆腐', price: 90 },
+              { name: '菜脯蛋', price: 80 },
+              { name: '蔥花蛋', price: 80 },
+              { name: '番茄炒蛋', price: 100 },
+              { name: '蝦仁煎蛋', price: 120 },
+              { name: '小菜盒(各類)', price: 50 },
+            ]
+          }
+        ]
+      },
+      {
+        id: 'banmen',
+        name: '板門豆花',
+        emoji: '🥣',
+        address: '古早味豆花・甜湯・刨冰',
+        phone: '',
+        notes: '豆花提供小/大碗選擇；甜湯飲品提供小/中/大選擇。加料需求亦可於備註填寫。',
+        images: [
+          {
+            title: '20261219板門豆花.jpg',
+            id: '1Ud4VOzEGbckOV0wjT0NlTX-sQKXRuG0u',
+            viewUrl: 'https://drive.google.com/file/d/1Ud4VOzEGbckOV0wjT0NlTX-sQKXRuG0u/view?usp=drivesdk'
+          }
+        ],
+        categories: [
+          {
+            name: '豆花類',
+            isCombo: false,
+            items: [
+              { name: '原味豆花', sizes: [{ label: '小', price: 35 }, { label: '大', price: 45 }] },
+              { name: '紅豆豆花', sizes: [{ label: '小', price: 40 }, { label: '大', price: 50 }] },
+              { name: '綠豆豆花', sizes: [{ label: '小', price: 40 }, { label: '大', price: 50 }] },
+              { name: '花生豆花', sizes: [{ label: '小', price: 40 }, { label: '大', price: 50 }] },
+              { name: '薏仁豆花', sizes: [{ label: '小', price: 40 }, { label: '大', price: 50 }] },
+              { name: '綜合豆花', sizes: [{ label: '小', price: 40 }, { label: '大', price: 50 }] },
+            ]
+          },
+          {
+            name: '甜湯/飲品類',
+            isCombo: false,
+            items: [
+              { name: '薏仁', sizes: [{ label: '小', price: 30 }, { label: '中', price: 40 }, { label: '大', price: 50 }] },
+              { name: '紅豆薏仁', sizes: [{ label: '小', price: 35 }, { label: '中', price: 45 }, { label: '大', price: 55 }] },
+              { name: '綠豆薏仁', sizes: [{ label: '小', price: 35 }, { label: '中', price: 45 }, { label: '大', price: 55 }] },
+              { name: '綠豆湯', sizes: [{ label: '小', price: 25 }, { label: '中', price: 35 }, { label: '大', price: 45 }] },
+              { name: '仙草茶', sizes: [{ label: '小', price: 25 }, { label: '中', price: 35 }, { label: '大', price: 45 }] },
+            ]
+          },
+          {
+            name: '冰品與加料',
+            isCombo: false,
+            items: [
+              { name: '刨冰(任選五樣配料)', price: 60, note: '請於備註填寫配料' },
+              { name: '加煉乳', price: 10, note: '加料選項' },
+              { name: '多加一樣配料', price: 10, note: '加料選項' },
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      RECORDS: 'xmas2026_order_records',
+    };
+    // Optional internal endpoint (not exposed in UI)
+    const OPTIONAL_ORDER_WEBHOOK_URL = '';
+
+    let state = {
+      activeView: 'menu', // 'menu' | 'records'
+      activeRestaurantId: RESTAURANTS[0].id,
+      searchQuery: '',
+      activeCategory: 'ALL',
+      menuImagesExpanded: true, // collapsible state for original menu images card
+      lightboxIndex: 0,
+      lightboxScale: 1,
+      selectedSizes: {}, // key: `${restId}|${catName}|${itemName}` -> sizeIndex
+      cart: {},          // key: `${restId}|${itemName}|${sizeLabel}` -> { restaurantId, restaurantName, itemName, sizeLabel, price, qty }
+      orderName: '',
+      orderNotes: '',
+      records: [],
+    };
+
+    // Load persisted settings & records safely
+    function loadPersistedData() {
+      try {
+        const savedRecords = localStorage.getItem(STORAGE_KEYS.RECORDS);
+        if (savedRecords) {
+          state.records = JSON.parse(savedRecords) || [];
+        }
+      } catch (e) {
+        state.records = [];
+      }
+      updateRecordsBadge();
+    }
+
+    // =========================================================================
+    // 3. UI UTILITIES (Toast, Clipboard)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '已複製到剪貼簿');
+      } catch (err) {
+        showToast('複製失敗，請手動選取複製');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 4. VIEW & NAVIGATION HANDLERS
+    // =========================================================================
+    function switchView(view) {
+      state.activeView = view;
+      const menuView = document.getElementById('view-menu');
+      const recordsView = document.getElementById('view-records');
+      const tabsBar = document.getElementById('restaurant-tabs-bar');
+      const mobileBar = document.getElementById('mobile-cart-bar');
+
+      if (view === 'records') {
+        menuView.classList.add('hidden');
+        recordsView.classList.remove('hidden');
+        tabsBar.classList.add('hidden');
+        mobileBar.classList.add('hidden');
+        renderRecords();
+      } else {
+        recordsView.classList.add('hidden');
+        menuView.classList.remove('hidden');
+        tabsBar.classList.remove('hidden');
+        mobileBar.classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectRestaurant(restId) {
+      state.activeRestaurantId = restId;
+      state.activeCategory = 'ALL';
+      state.searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('search-clear').classList.add('hidden');
+      if (state.activeView !== 'menu') {
+        switchView('menu');
+      }
+      renderRestaurantTabs();
+      renderRestaurantInfo();
+      renderMenuImages();
+      renderCategoryPills();
+      renderMenu();
+    }
+
+    function selectCategory(catName) {
+      state.activeCategory = catName;
+      renderCategoryPills();
+      renderMenu();
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val.trim().toLowerCase();
+      document.getElementById('search-clear').classList.toggle('hidden', !state.searchQuery);
+      renderMenu();
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('search-clear').classList.add('hidden');
+      renderMenu();
+    }
+
+    function syncInput(field, value) {
+      if (field === 'name') {
+        state.orderName = value;
+        document.getElementById('desktop-order-name').value = value;
+        document.getElementById('mobile-order-name').value = value;
+      } else if (field === 'notes') {
+        state.orderNotes = value;
+        document.getElementById('desktop-order-notes').value = value;
+        document.getElementById('mobile-order-notes').value = value;
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDER FUNCTIONS
+    // =========================================================================
+    function getActiveRestaurant() {
+      return RESTAURANTS.find(r => r.id === state.activeRestaurantId) || RESTAURANTS[0];
+    }
+
+    function renderRestaurantTabs() {
+      const container = document.querySelector('#restaurant-tabs-bar > div');
+      container.innerHTML = RESTAURANTS.map(r => {
+        const active = r.id === state.activeRestaurantId;
+        return `
+          <button onclick="selectRestaurant('${r.id}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${
+              active
+                ? 'bg-white text-berry shadow-sm'
+                : 'text-white/85 hover:bg-white/10 hover:text-white'
+            }">
+            <span>${r.emoji}</span>
+            <span>${r.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderRestaurantInfo() {
+      const r = getActiveRestaurant();
+      const infoEl = document.getElementById('restaurant-info');
+      infoEl.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-berry flex items-center gap-2">
+              <span>${r.emoji}</span>
+              <span>${r.name}</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-600 mt-1">
+              ${r.address}${r.phone ? ` · <a href="tel:${r.phone}" class="underline hover:text-berry">${r.phone}</a>` : ''}
+            </p>
+          </div>
+          ${r.notes ? `
+            <div class="bg-berry-soft border border-berry-border rounded-xl px-3 py-2 text-[11px] sm:text-xs text-berry max-w-md leading-relaxed">
+              ${r.notes}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderCategoryPills() {
+      const r = getActiveRestaurant();
+      const container = document.getElementById('category-pills');
+      const allBtn = `
+        <button onclick="selectCategory('ALL')"
+          class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+            state.activeCategory === 'ALL'
+              ? 'bg-berry text-white border-berry'
+              : 'bg-white text-gray-700 border-berry-border hover:border-berry/50'
+          }">全部</button>
+      `;
+      const catBtns = r.categories.map(cat => {
+        const active = state.activeCategory === cat.name;
+        return `
+          <button onclick="selectCategory('${cat.name.replace(/'/g, "\\'")}')"
+            class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition flex items-center gap-1 ${
+              active
+                ? 'bg-berry text-white border-berry'
+                : 'bg-white text-gray-700 border-berry-border hover:border-berry/50'
+            }">
+            ${cat.isCombo ? '<span class="w-1.5 h-1.5 rounded-full bg-gold"></span>' : ''}
+            <span>${cat.name}</span>
+          </button>
+        `;
+      }).join('');
+      container.innerHTML = allBtn + catBtns;
+    }
+
+    function renderMenu() {
+      const r = getActiveRestaurant();
+      const container = document.getElementById('menu-container');
+      const query = state.searchQuery;
+
+      const filteredCategories = r.categories
+        .filter(cat => state.activeCategory === 'ALL' || cat.name === state.activeCategory)
+        .map(cat => {
+          const items = cat.items.filter(item => {
+            if (!query) return true;
+            return (
+              item.name.toLowerCase().includes(query) ||
+              (item.note && item.note.toLowerCase().includes(query)) ||
+              cat.name.toLowerCase().includes(query)
+            );
+          });
+          return { ...cat, items };
+        })
+        .filter(cat => cat.items.length > 0);
+
+      if (filteredCategories.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-berry-border p-10 text-center">
+            <p class="text-2xl mb-2">🔍</p>
+            <p class="text-sm font-semibold text-gray-700">找不到符合「${state.searchQuery}」的餐點</p>
+            <button onclick="clearSearch()" class="mt-3 text-xs text-berry underline">清除搜尋條件</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filteredCategories.map(cat => `
+        <div class="space-y-3">
+          <!-- Category Header -->
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-base sm:text-lg font-bold text-berry">${cat.name}</h3>
+            ${cat.badge ? `
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                cat.isCombo
+                  ? 'bg-berry-soft text-berry border border-berry-border'
+                  : 'bg-gold-soft text-[#8C6822] border border-gold/30'
+              }">${cat.badge}</span>
+            ` : ''}
+            ${cat.note ? `<span class="text-xs text-gray-500">${cat.note}</span>` : ''}
+          </div>
+
+          <!-- Items Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${cat.items.map(item => renderItemCard(r, cat, item)).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderItemCard(r, cat, item) {
+      const sizeKey = `${r.id}|${cat.name}|${item.name}`;
+      const hasSizes = Array.isArray(item.sizes) && item.sizes.length > 0;
+      const selectedIdx = hasSizes ? (state.selectedSizes[sizeKey] || 0) : 0;
+      const activeSize = hasSizes ? item.sizes[selectedIdx] : null;
+      const displayPrice = hasSizes ? activeSize.price : item.price;
+      const sizeLabel = hasSizes ? activeSize.label : '';
+      const cartKey = `${r.id}|${item.name}|${sizeLabel}`;
+      const qtyInCart = state.cart[cartKey] ? state.cart[cartKey].qty : 0;
+
+      // Escape strings safely for inline handlers
+      const safeRestId = r.id;
+      const safeCatName = cat.name.replace(/'/g, "\\'");
+      const safeItemName = item.name.replace(/'/g, "\\'");
+      const safeSizeLabel = sizeLabel.replace(/'/g, "\\'");
+
+      return `
+        <div class="bg-white rounded-2xl p-3.5 sm:p-4 border transition flex flex-col justify-between gap-3 ${
+          qtyInCart > 0 ? 'border-berry shadow-sm bg-berry-soft/20' : 'border-berry-border/80 hover:border-berry/50 shadow-card'
+        }">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-semibold text-sm sm:text-[15px] text-gray-900 leading-snug">${item.name}</h4>
+              <span class="font-bold text-berry text-sm sm:text-base shrink-0">$${displayPrice}</span>
+            </div>
+            ${item.note ? `<p class="text-[11px] text-gray-500 mt-1">${item.note}</p>` : ''}
+
+            ${hasSizes ? `
+              <div class="flex flex-wrap gap-1.5 mt-2.5">
+                ${item.sizes.map((s, idx) => `
+                  <button onclick="selectItemSize('${sizeKey.replace(/'/g, "\\'")}', ${idx})"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${
+                      idx === selectedIdx
+                        ? 'bg-berry text-white border-berry'
+                        : 'bg-cream text-gray-700 border-berry-border hover:border-berry/50'
+                    }">
+                    ${s.label} $${s.price}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Action: + 加入 or Quantity Stepper -->
+          <div class="flex items-center justify-end pt-1">
+            ${qtyInCart > 0 ? `
+              <div class="inline-flex items-center bg-berry text-white rounded-xl overflow-hidden shadow-sm">
+                <button onclick="updateCartQty('${cartKey.replace(/'/g, "\\'")}', -1)"
+                  class="w-8 h-8 flex items-center justify-center hover:bg-berry-dark active:scale-95 text-base font-bold">−</button>
+                <span class="px-2.5 text-sm font-bold min-w-[28px] text-center">${qtyInCart}</span>
+                <button onclick="updateCartQty('${cartKey.replace(/'/g, "\\'")}', 1)"
+                  class="w-8 h-8 flex items-center justify-center hover:bg-berry-dark active:scale-95 text-base font-bold">+</button>
+              </div>
+            ` : `
+              <button onclick="addToCart('${safeRestId}', '${safeItemName}', '${safeSizeLabel}', ${displayPrice})"
+                class="px-3.5 py-1.5 rounded-xl bg-berry-soft hover:bg-berry text-berry hover:text-white border border-berry-border hover:border-berry text-xs sm:text-sm font-semibold transition active:scale-95">
+                + 加入
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. CART LOGIC
+    // =========================================================================
+    function selectItemSize(sizeKey, idx) {
+      state.selectedSizes[sizeKey] = idx;
+      renderMenu();
+    }
+
+    function addToCart(restId, itemName, sizeLabel, price) {
+      const rest = RESTAURANTS.find(r => r.id === restId);
+      const cartKey = `${restId}|${itemName}|${sizeLabel}`;
+      if (state.cart[cartKey]) {
+        state.cart[cartKey].qty += 1;
+      } else {
+        state.cart[cartKey] = {
+          restaurantId: restId,
+          restaurantName: rest ? rest.name : restId,
+          itemName,
+          sizeLabel,
+          price,
+          qty: 1,
+        };
+      }
+      renderMenu();
+      renderCart();
+      showToast(`已加入：${itemName}${sizeLabel ? ` (${sizeLabel})` : ''}`);
+    }
+
+    function updateCartQty(cartKey, delta) {
+      if (!state.cart[cartKey]) return;
+      state.cart[cartKey].qty += delta;
+      if (state.cart[cartKey].qty <= 0) {
+        delete state.cart[cartKey];
+      }
+      renderMenu();
+      renderCart();
+    }
+
+    function removeFromCart(cartKey) {
+      delete state.cart[cartKey];
+      renderMenu();
+      renderCart();
+    }
+
+    function clearCart() {
+      state.cart = {};
+      renderMenu();
+      renderCart();
+      showToast('已清空點餐清單');
+    }
+
+    function getCartSummary() {
+      const entries = Object.entries(state.cart);
+      const grouped = {};
+      let totalQty = 0;
+      let totalPrice = 0;
+
+      entries.forEach(([key, item]) => {
+        totalQty += item.qty;
+        totalPrice += item.price * item.qty;
+        if (!grouped[item.restaurantName]) {
+          grouped[item.restaurantName] = [];
+        }
+        grouped[item.restaurantName].push({ key, ...item });
+      });
+
+      return { grouped, totalQty, totalPrice, entries };
+    }
+
+    function buildCartHtml(grouped, totalQty) {
+      if (totalQty === 0) {
+        return `
+          <div class="py-10 text-center text-gray-400">
+            <p class="text-3xl mb-2">🎁</p>
+            <p class="text-sm font-medium text-gray-500">尚未加入任何餐點</p>
+            <p class="text-xs mt-1">快從左側菜單挑選喜歡的美味吧！</p>
+          </div>
+        `;
+      }
+
+      return Object.entries(grouped).map(([restName, items]) => `
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-berry bg-berry-soft px-2.5 py-1 rounded-lg inline-block border border-berry-border">
+            ${restName}
+          </div>
+          <div class="space-y-2">
+            ${items.map(item => `
+              <div class="flex items-start justify-between gap-2 pb-2 border-b border-dashed border-berry-border/60 last:border-0">
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-medium text-gray-900 leading-snug">
+                    ${item.itemName}
+                    ${item.sizeLabel ? `<span class="text-xs text-berry/80">(${item.sizeLabel})</span>` : ''}
+                  </p>
+                  <p class="text-xs text-gray-500 mt-0.5">$${item.price} × ${item.qty} = <strong class="text-gray-800">$${item.price * item.qty}</strong></p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <div class="inline-flex items-center border border-berry-border rounded-lg overflow-hidden bg-white">
+                    <button onclick="updateCartQty('${item.key.replace(/'/g, "\\'")}', -1)" class="w-6 h-6 text-xs font-bold text-berry hover:bg-berry-soft">−</button>
+                    <span class="px-1.5 text-xs font-semibold">${item.qty}</span>
+                    <button onclick="updateCartQty('${item.key.replace(/'/g, "\\'")}', 1)" class="w-6 h-6 text-xs font-bold text-berry hover:bg-berry-soft">+</button>
+                  </div>
+                  <button onclick="removeFromCart('${item.key.replace(/'/g, "\\'")}')" title="移除"
+                    class="w-6 h-6 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center text-xs">✕</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCart() {
+      const { grouped, totalQty, totalPrice } = getCartSummary();
+      const html = buildCartHtml(grouped, totalQty);
+
+      document.getElementById('desktop-cart-items').innerHTML = html;
+      document.getElementById('mobile-cart-items').innerHTML = html;
+
+      document.getElementById('desktop-total-count').textContent = totalQty;
+      document.getElementById('desktop-total-price').textContent = `$${totalPrice}`;
+      document.getElementById('mobile-total-count').textContent = totalQty;
+      document.getElementById('mobile-total-price').textContent = `$${totalPrice}`;
+      document.getElementById('mobile-bar-count').textContent = totalQty;
+      document.getElementById('mobile-bar-total').textContent = `$${totalPrice}`;
+
+      document.getElementById('desktop-clear-cart').classList.toggle('hidden', totalQty === 0);
+      document.getElementById('mobile-clear-cart').classList.toggle('hidden', totalQty === 0);
+    }
+
+    function openMobileCart() {
+      document.getElementById('mobile-cart-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileCart() {
+      document.getElementById('mobile-cart-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // =========================================================================
+    // 7. ORDER SUBMISSION & COPY TEXT
+    // =========================================================================
+    function formatItemsText(grouped) {
+      return Object.entries(grouped).map(([restName, items]) => {
+        const lines = items.map(i => `${i.itemName}${i.sizeLabel ? `(${i.sizeLabel})` : ''} x${i.qty} ($${i.price * i.qty})`);
+        return `[${restName}] ${lines.join('、')}`;
+      }).join(' | ');
+    }
+
+    function buildCopyableOrderText() {
+      const { grouped, totalQty, totalPrice } = getCartSummary();
+      const name = state.orderName.trim() || '（未填寫姓名）';
+      const notes = state.orderNotes.trim();
+      const lines = [
+        '🎄 2026 聖誕聚會點餐',
+        `點餐人：${name}`,
+        '----------------'
+      ];
+      Object.entries(grouped).forEach(([restName, items]) => {
+        lines.push(`【${restName}】`);
+        items.forEach(i => {
+          lines.push(`- ${i.itemName}${i.sizeLabel ? ` (${i.sizeLabel})` : ''} x${i.qty} = $${i.price * i.qty}`);
+        });
+      });
+      lines.push('----------------');
+      lines.push(`總數量：${totalQty} 項`);
+      lines.push(`總金額：$${totalPrice}`);
+      if (notes) lines.push(`備註：${notes}`);
+      return lines.join('\n');
+    }
+
+    function copyOrderText() {
+      const { totalQty } = getCartSummary();
+      if (totalQty === 0) {
+        showToast('請先加入至少一項餐點');
+        return;
+      }
+      copyTextToClipboard(buildCopyableOrderText(), '已複製點餐內容，可直接貼到 LINE 群組！');
+    }
+
+    async function submitOrder() {
+      const { grouped, totalQty, totalPrice } = getCartSummary();
+      if (totalQty === 0) {
+        showToast('請先加入至少一項餐點');
+        return;
+      }
+      const name = state.orderName.trim();
+      if (!name) {
+        showToast('請填寫「點餐人姓名」（必填）');
+        return;
+      }
+
+      const timestamp = new Date().toLocaleString('zh-TW', { hour12: false });
+      const restaurantList = Object.keys(grouped).join('、');
+      const itemsSummary = formatItemsText(grouped);
+      const notes = state.orderNotes.trim();
+      const payload = {
+        timestamp,
+        name,
+        restaurant: restaurantList,
+        items: itemsSummary,
+        total: totalPrice,
+        notes,
+      };
+
+      const gasUrl = OPTIONAL_ORDER_WEBHOOK_URL.trim();
+      let sentToSheet = false;
+
+      if (gasUrl) {
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          sentToSheet = true;
+        } catch (err) {
+          showToast('外部傳送失敗，已先儲存至本機紀錄');
+        }
+      }
+
+      // Save to local session records
+      state.records.unshift({
+        id: Date.now(),
+        ...payload,
+        totalQty,
+        sentToSheet,
+        groupedSnapshot: grouped,
+      });
+      try {
+        localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(state.records));
+      } catch (e) {}
+
+      // Clear cart & keep name for convenience
+      state.cart = {};
+      state.orderNotes = '';
+      document.getElementById('desktop-order-notes').value = '';
+      document.getElementById('mobile-order-notes').value = '';
+      renderMenu();
+      renderCart();
+      updateRecordsBadge();
+      closeMobileCart();
+
+      if (sentToSheet) {
+        showToast(`✅ ${name} 的訂單已送出並記錄！`);
+      } else {
+        showToast(`✅ ${name} 的訂單已加入「查看點餐紀錄」！`);
+      }
+    }
+
+    // =========================================================================
+    // 8. RECORDS VIEW
+    // =========================================================================
+    function updateRecordsBadge() {
+      const badge = document.getElementById('records-badge');
+      const count = state.records.length;
+      badge.textContent = count;
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    function renderRecords() {
+      const listEl = document.getElementById('records-list');
+
+      if (state.records.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-berry-border p-12 text-center shadow-card">
+            <p class="text-3xl mb-2">🎅</p>
+            <p class="font-semibold text-gray-700">目前還沒有已送出的點餐紀錄</p>
+            <p class="text-xs text-gray-500 mt-1">回到菜單挑選餐點並送出後，就會顯示在這裡喔！</p>
+            <button onclick="switchView('menu')" class="mt-4 px-4 py-2 rounded-xl bg-berry text-white text-sm font-semibold hover:bg-berry-dark">
+              前往點餐
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.records.map(rec => `
+        <div class="bg-white rounded-2xl border border-berry-border p-4 sm:p-5 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-berry-border/60">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-berry text-base">${rec.name}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                rec.sentToSheet
+                  ? 'bg-pine/10 text-pine border border-pine/20'
+                  : 'bg-cream text-gray-700 border border-berry-border'
+              }">
+                ${rec.sentToSheet ? '已同步' : '已記錄'}
+              </span>
+            </div>
+            <span class="text-xs text-gray-500">${rec.timestamp}</span>
+          </div>
+          <div class="py-3 text-sm text-gray-800 space-y-1.5">
+            <p><span class="text-xs font-semibold text-gray-500 mr-1">餐廳：</span>${rec.restaurant}</p>
+            <p class="leading-relaxed"><span class="text-xs font-semibold text-gray-500 mr-1">明細：</span>${rec.items}</p>
+            ${rec.notes ? `<p class="text-xs text-berry bg-berry-soft px-3 py-1.5 rounded-lg border border-berry-border/70"><strong>備註：</strong>${rec.notes}</p>` : ''}
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-dashed border-berry-border/60">
+            <span class="text-xs text-gray-500">共 ${rec.totalQty || ''} 項</span>
+            <span class="text-lg font-bold text-berry">$${rec.total}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedData();
+      renderRestaurantTabs();
+      renderRestaurantInfo();
+      renderMenuImages();
+      renderCategoryPills();
+      renderMenu();
+      renderCart();
+    });
+
+    // =========================================================================
+    // 10. ORIGINAL MENU IMAGES GALLERY & LIGHTBOX
+    // =========================================================================
+    function getDriveThumbUrl(fileId, size = 'w1200') {
+      return `https://drive.google.com/thumbnail?id=${fileId}&sz=${size}`;
+    }
+
+    function toggleMenuImages() {
+      state.menuImagesExpanded = !state.menuImagesExpanded;
+      renderMenuImages();
+    }
+
+    function renderMenuImages() {
+      const r = getActiveRestaurant();
+      const container = document.getElementById('menu-images-section');
+      const images = r.images || [];
+
+      if (images.length === 0) {
+        container.classList.add('hidden');
+        return;
+      }
+      container.classList.remove('hidden');
+
+      container.innerHTML = `
+        <button type="button" onclick="toggleMenuImages()"
+          class="w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-2 bg-berry-soft/60 hover:bg-berry-soft transition text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-base">📷</span>
+            <span class="text-sm font-bold text-berry">查看原始菜單圖片</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white text-berry border border-berry-border">${images.length} 張</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs text-berry/80 shrink-0">
+            <span>${state.menuImagesExpanded ? '收合' : '展開'}</span>
+            <svg class="w-4 h-4 transition-transform duration-200 ${state.menuImagesExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </button>
+
+        ${state.menuImagesExpanded ? `
+          <div class="p-3.5 sm:p-4 border-t border-berry-border/60">
+            <div class="flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-1">
+              ${images.map((img, idx) => `
+                <div class="shrink-0 w-40 sm:w-48 rounded-xl border border-berry-border bg-cream/60 overflow-hidden flex flex-col hover:border-berry transition shadow-sm group">
+                  <button type="button" onclick="openLightbox(${idx})" class="relative h-28 sm:h-32 w-full overflow-hidden bg-cream-dark flex items-center justify-center">
+                    <img src="${getDriveThumbUrl(img.id)}" alt="${img.title}" loading="lazy"
+                      class="w-full h-full object-cover group-hover:scale-105 transition duration-200"
+                      onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+                    <div class="hidden w-full h-full flex flex-col items-center justify-center p-2 text-center bg-berry-soft text-berry">
+                      <span class="text-xl mb-1">🖼️</span>
+                      <span class="text-[10px] font-semibold leading-tight">預覽載入失敗<br/>點擊開啟原圖</span>
+                    </div>
+                    <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-medium">放大</span>
+                  </button>
+                  <div class="px-2.5 py-2 flex items-center justify-between gap-1.5 bg-white">
+                    <span class="text-[11px] font-medium text-gray-800 truncate" title="${img.title}">${img.title}</span>
+                    <a href="${img.viewUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                      class="shrink-0 text-[10px] text-berry hover:underline font-semibold" title="在 Google Drive 開啟原圖">↗</a>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <p class="text-[11px] text-gray-500 mt-2">💡 點擊任一縮圖即可開啟全螢幕燈箱檢視、放大／縮小或切換圖片。</p>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function openLightbox(index) {
+      const r = getActiveRestaurant();
+      if (!r.images || r.images.length === 0) return;
+      state.lightboxIndex = index;
+      state.lightboxScale = 1;
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      updateLightboxView();
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function lightboxNavigate(delta) {
+      const r = getActiveRestaurant();
+      if (!r.images || r.images.length <= 1) return;
+      state.lightboxIndex = (state.lightboxIndex + delta + r.images.length) % r.images.length;
+      state.lightboxScale = 1;
+      updateLightboxView();
+    }
+
+    function lightboxZoom(delta) {
+      state.lightboxScale = Math.min(3, Math.max(0.5, Number((state.lightboxScale + delta).toFixed(2))));
+      applyLightboxZoom();
+    }
+
+    function lightboxResetZoom() {
+      state.lightboxScale = 1;
+      applyLightboxZoom();
+    }
+
+    function applyLightboxZoom() {
+      const img = document.getElementById('lightbox-img');
+      img.style.transform = `scale(${state.lightboxScale})`;
+      img.style.transformOrigin = 'center center';
+      const pct = `${Math.round(state.lightboxScale * 100)}%`;
+      document.getElementById('lightbox-zoom-label').textContent = pct;
+      document.getElementById('lightbox-zoom-label-mobile').textContent = pct;
+    }
+
+    function handleLightboxImageError() {
+      document.getElementById('lightbox-img').classList.add('hidden');
+      document.getElementById('lightbox-fallback').classList.remove('hidden');
+    }
+
+    function updateLightboxView() {
+      const r = getActiveRestaurant();
+      const images = r.images || [];
+      const img = images[state.lightboxIndex];
+      if (!img) return;
+
+      document.getElementById('lightbox-title').textContent = img.title;
+      document.getElementById('lightbox-counter').textContent = `${state.lightboxIndex + 1} / ${images.length}`;
+      document.getElementById('lightbox-drive-link').href = img.viewUrl;
+      document.getElementById('lightbox-fallback-link').href = img.viewUrl;
+
+      const imgEl = document.getElementById('lightbox-img');
+      const fallbackEl = document.getElementById('lightbox-fallback');
+      imgEl.classList.remove('hidden');
+      fallbackEl.classList.add('hidden');
+      imgEl.src = getDriveThumbUrl(img.id, 'w2000');
+      imgEl.alt = img.title;
+
+      const showNav = images.length > 1;
+      document.getElementById('lightbox-prev').classList.toggle('hidden', !showNav);
+      document.getElementById('lightbox-next').classList.toggle('hidden', !showNav);
+
+      applyLightboxZoom();
+    }
+
+    // Keyboard shortcuts for Lightbox (Esc, Left, Right)
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('lightbox-modal');
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') lightboxNavigate(-1);
+      if (e.key === 'ArrowRight') lightboxNavigate(1);
+    });
+  </script>
+</body>
+</html>
